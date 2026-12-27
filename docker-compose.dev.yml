@@ -1,0 +1,35 @@
+# Standalone snaas-ui-react Development Docker Compose
+# Usage: docker compose -f docker-compose.dev.yml --env-file .env.dev up --build
+
+services:
+  snaas-ui-react:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+      args:
+        REACT_APP_SNAAS_API_KEY: ${REACT_APP_SNAAS_API_KEY:-}
+        REACT_APP_API_URL: ${REACT_APP_API_URL:-http://localhost:3001}
+    image: snaas-ui-react:dev
+    env_file:
+      - path: .env.dev
+        required: false
+    environment:
+      CHOKIDAR_USEPOLLING: ${CHOKIDAR_USEPOLLING:-true}
+      REACT_APP_SNAAS_API_KEY: ${REACT_APP_SNAAS_API_KEY:-}
+      REACT_APP_API_URL: ${REACT_APP_API_URL:-http://localhost:3001}
+    volumes:
+      - ./src:/snaas-ui-react/src
+      - ./public:/snaas-ui-react/public
+      - ./package.json:/snaas-ui-react/package.json
+      - ./package-lock.json:/snaas-ui-react/package-lock.json
+    ports:
+      - "${UI_PORT:-3000}:3000"
+    stdin_open: true
+    command: ["npm", "start"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget --quiet --spider http://127.0.0.1:3000/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
