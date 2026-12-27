@@ -1,0 +1,21 @@
+# Standalone snaas-ui-react Production Docker Compose
+# Usage: docker compose -f docker-compose.prod.yml --env-file .env.prod up --build -d
+
+services:
+  snaas-ui-react:
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
+      args:
+        REACT_APP_SNAAS_API_KEY: ${REACT_APP_SNAAS_API_KEY:?REACT_APP_SNAAS_API_KEY must be set in production}
+        REACT_APP_API_URL: ${REACT_APP_API_URL:?REACT_APP_API_URL must be set in production}
+    image: snaas-ui-react:prod
+    ports:
+      - "${UI_PORT:-80}:80"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget --quiet --spider http://127.0.0.1/ || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
